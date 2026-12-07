@@ -26,6 +26,7 @@ from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .command_params import normalize_send_command_params
 from .const import (
     CONF_COMMAND_COOLDOWN,
     DEFAULT_COMMAND_COOLDOWN,
@@ -83,6 +84,21 @@ ATTR_POINT = "point"
 ATTR_MAP_ID = "map_id"
 ATTR_MAP_NAME = "map_name"
 ATTR_MAP_INDEX = "map_index"
+
+# Allowlist of commands permitted via the public vacuum.send_command service.
+# Any command not in this set is rejected to prevent arbitrary miIO execution.
+ALLOWED_SEND_COMMANDS: frozenset[str] = frozenset({
+    "set_uploadmap",
+    "set_zone",
+    "set_mode",
+    "set_mode_withroom",
+    "set_pointclean",
+    "set_charge",
+    "set_resetpos",
+    "set_suction",
+    "set_mop",
+    "set_moproute",
+})
 
 # Schemas for the service calls.
 SERVICE_SCHEMA_CLEAN_ZONE = {
@@ -323,24 +339,14 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
 
     async def async_send_command(self, command: str, params: dict[str, Any] | list[Any] | None = None, **kwargs: Any) -> None:
         """Send a raw command to the vacuum."""
-        if isinstance(params, list) and len(params) == 1 and isinstance(params[0], str):
-            raw = params[0].strip()
-            if raw.startswith("[") and raw.endswith("]"):
-                # Parse the string as JSON Only lists of scalars are accepted.
-                try:
-                    parsed = json.loads(raw)
-                    if not isinstance(parsed, list):
-                        raise ValueError("Parsed value is not a list")
-                    # Ensure every element is a scalar (str, int, float, bool or None)
-                    for item in parsed:
-                        if not isinstance(item, (str, int, float, bool, type(None))):
-                            raise ValueError("List contains non-scalar element")
-                    params = parsed
-                except (json.JSONDecodeError, ValueError, TypeError) as exc:
-                    _LOGGER.warning("Invalid params JSON for send_command: %s", exc)
-                    return
-            elif raw.isnumeric():
-                params[0] = int(raw)
+        if command not in ALLOWED_SEND_COMMANDS:
+            _LOGGER.warning("Command '%s' not in allowlist, rejecting send_command", command)
+            return
+        try:
+            params = normalize_send_command_params(params)
+        except ValueError as exc:
+            _LOGGER.warning("Invalid params for command '%s': %s", command, exc)
+            return
         await self._try_command("send_command", "Unable to send command to the vacuum: %s", self._vacuum.raw_command, command, params)
 
     async def async_clean_zone(self, zone: list, repeats: int = 1):
@@ -392,7 +398,6 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
             This method resolves the target Map ID by fetching the current map list 
             directly from the device if only a Name or Index is provided.
             """
-            import json # Import locally to ensure availability in exception blocks
             target_id = map_id
 
             # If ID is not directly provided, we must resolve it from Name or Index
