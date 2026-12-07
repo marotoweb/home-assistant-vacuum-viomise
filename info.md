@@ -1,20 +1,23 @@
-# Viomi SE (V-RVCLM21A) Vacuum Integration for Home Assistant
+# Viomi SE (V-RVCLM21A) vacuum integration for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/custom-components/hacs)
 
-## This is for Viomi Robot Vacuum Cleaner SE (apparently EU version) with 4.0.9_0012 firmware and tested in 4.0.9_0017
-Repository is forked from KrzysztofHajdamowicz/home-assistant-vacuum-styj02ym
+## Supported model
 
-Due to my lack of knowledge in python some things may not make sense or there is a better way to do them, we just shouldn't be stuck
+Viomi Robot Vacuum Cleaner SE, apparently the EU version, with firmware 4.0.9_0012 and tested on 4.0.9_0017.
 
-<img src="https://github.com/home-assistant/brands/raw/master/custom_integrations/viomise/logo.png" width=48%> 
+The repository started as a fork of KrzysztofHajdamowicz/home-assistant-vacuum-styj02ym. The protocol work for the Viomi SE model was done for this project. Some parts of the code may not follow common Python conventions; the integration works, and improvements are welcome.
 
-## Viomi SE Vacuum Integration
+<img src="https://github.com/home-assistant/brands/raw/master/custom_integrations/viomise/logo.png" width=48%>
 
-This integration allows you to control your Viomi SE vacuum cleaner (`viomi.vacuum.v19`) locally.
+## Installation
 
-**Before you install:** Please make sure you have the IP address and the 32-character token of your vacuum.
+This integration controls a Viomi SE vacuum cleaner (`viomi.vacuum.v19`) locally.
 
-Configuration is done via the Home Assistant UI after installation.
+Before you install, get the IP address and the 32-character token of the vacuum.
 
-For full installation and configuration details, please see the [main documentation on GitHub](https://github.com/marotoweb/home-assistant-vacuum-viomise ).
+On Home Assistant 2026.11 and later, install the integration from Settings > Marketplace. On earlier versions, use HACS.
+
+You configure the integration in the Home Assistant UI after installation.
+
+For full installation and configuration details, see the [main documentation on GitHub](https://github.com/marotoweb/home-assistant-vacuum-viomise).

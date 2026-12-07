@@ -23,12 +23,17 @@
         "step": {
             "init": {
                 "title": "Viomi SE Options",
-                "description": "Adjust the timing options for the integration.",
+                "description": "Adjust timing and command allowlist options for the integration.",
                 "data": {
                     "command_cooldown": "Command Cooldown (seconds)",
-                    "scan_interval": "Update Interval (seconds)"
+                    "scan_interval": "Update Interval (seconds)",
+                    "cleaning_scan_interval": "Update Interval While Cleaning (seconds)",
+                    "extra_commands": "Extra commands (comma separated)"
                 }
             }
+        },
+        "error": {
+            "invalid_command": "One or more command names are invalid. Use letters, numbers, underscores and dots, separated by commas."
         }
     },
     "entity": {

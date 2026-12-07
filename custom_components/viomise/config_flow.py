@@ -9,13 +9,18 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 
+from .command_params import validate_extra_commands
 from .const import (
+    CONF_CLEANING_SCAN_INTERVAL,
     CONF_COMMAND_COOLDOWN,
+    CONF_EXTRA_COMMANDS,
     CONF_HOST,
     CONF_NAME,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
+    DEFAULT_CLEANING_SCAN_INTERVAL,
     DEFAULT_COMMAND_COOLDOWN,
+    DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -31,7 +36,7 @@ async def validate_input(hass: HomeAssistant, host: str, token: str) -> dict:
     """
     try:
         # Use the generic miio.Device to establish a connection and get info.
-        device = Device(host, token)
+        device = Device(host, token, timeout=DEFAULT_REQUEST_TIMEOUT)
         info = await hass.async_add_executor_job(device.info)
         # Return the MAC address to be used as the unique ID for the config entry.
         return {"mac": info.mac_address}
@@ -94,9 +99,17 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
         """Manage the options form."""
+        errors: dict[str, str] = {}
+
         if user_input is not None:
-            # If the user submitted the form, create the options entry and close.
-            return self.async_create_entry(title="", data=user_input)
+            try:
+                validate_extra_commands(user_input.get(CONF_EXTRA_COMMANDS, ""))
+            except ValueError:
+                errors[CONF_EXTRA_COMMANDS] = "invalid_command"
+
+            if not errors:
+                # If the user submitted a valid form, save the options and close.
+                return self.async_create_entry(title="", data=user_input)
 
         # Define the schema for the options form.
         # The `default` values are pre-filled with the currently saved options,
@@ -110,8 +123,16 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 CONF_SCAN_INTERVAL,
                 default=self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional(
+                CONF_CLEANING_SCAN_INTERVAL,
+                default=self.config_entry.options.get(CONF_CLEANING_SCAN_INTERVAL, DEFAULT_CLEANING_SCAN_INTERVAL),
+            ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional(
+                CONF_EXTRA_COMMANDS,
+                default=self.config_entry.options.get(CONF_EXTRA_COMMANDS, ""),
+            ): str,
         })
 
         # Show the options form to the user.
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 

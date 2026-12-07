@@ -24,10 +24,14 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .command_params import is_command_allowed, normalize_send_command_params
 from .const import (
+    COMMAND_CONFIRM_REFRESH_DELAY,
     CONF_COMMAND_COOLDOWN,
+    CONF_EXTRA_COMMANDS,
     DEFAULT_COMMAND_COOLDOWN,
     DOMAIN,
 )
@@ -183,6 +187,7 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
         self._attr_unique_id = config_entry.unique_id
         self._last_command_time: float = 0
         self._last_clean_point: list[float] | None = None
+        self._pending_refresh_cancel: Callable[[], None] | None = None
         
         # Use dynamic device information from miIO.info
         info = coordinator.device_info_data
@@ -246,8 +251,33 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
                 await asyncio.sleep(1)
             return True
         except DeviceException as exc:
-            _LOGGER.error(mask_error, exc)
+            # The device may have applied the command even when the response was
+            # lost. Refresh after a short delay so the state reflects the result.
+            _LOGGER.warning(mask_error, exc)
+            self._schedule_refresh_after_command()
             return False
+
+    def _schedule_refresh_after_command(self) -> None:
+        """Refresh once the device has had time to apply the command."""
+        if self._pending_refresh_cancel is not None:
+            self._pending_refresh_cancel()
+        self._pending_refresh_cancel = async_call_later(
+            self.hass,
+            COMMAND_CONFIRM_REFRESH_DELAY,
+            self._async_refresh_after_command,
+        )
+
+    async def _async_refresh_after_command(self, _now) -> None:
+        """Run the delayed refresh and clear the pending callback."""
+        self._pending_refresh_cancel = None
+        await self.coordinator.async_request_refresh()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Cancel a pending refresh when the entity is removed."""
+        if self._pending_refresh_cancel is not None:
+            self._pending_refresh_cancel()
+            self._pending_refresh_cancel = None
+        await super().async_will_remove_from_hass()
 
     async def async_start(self) -> None:
         """Start or resume the cleaning task."""
@@ -323,24 +353,15 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
 
     async def async_send_command(self, command: str, params: dict[str, Any] | list[Any] | None = None, **kwargs: Any) -> None:
         """Send a raw command to the vacuum."""
-        if isinstance(params, list) and len(params) == 1 and isinstance(params[0], str):
-            raw = params[0].strip()
-            if raw.startswith("[") and raw.endswith("]"):
-                # Parse the string as JSON Only lists of scalars are accepted.
-                try:
-                    parsed = json.loads(raw)
-                    if not isinstance(parsed, list):
-                        raise ValueError("Parsed value is not a list")
-                    # Ensure every element is a scalar (str, int, float, bool or None)
-                    for item in parsed:
-                        if not isinstance(item, (str, int, float, bool, type(None))):
-                            raise ValueError("List contains non-scalar element")
-                    params = parsed
-                except (json.JSONDecodeError, ValueError, TypeError) as exc:
-                    _LOGGER.warning("Invalid params JSON for send_command: %s", exc)
-                    return
-            elif raw.isnumeric():
-                params[0] = int(raw)
+        extra_commands = self._config_entry.options.get(CONF_EXTRA_COMMANDS, "")
+        if not is_command_allowed(command, extra_commands):
+            _LOGGER.warning("Command '%s' not in allowlist, rejecting send_command", command)
+            return
+        try:
+            params = normalize_send_command_params(params)
+        except ValueError as exc:
+            _LOGGER.warning("Invalid params for command '%s': %s", command, exc)
+            return
         await self._try_command("send_command", "Unable to send command to the vacuum: %s", self._vacuum.raw_command, command, params)
 
     async def async_clean_zone(self, zone: list, repeats: int = 1):
@@ -392,7 +413,6 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
             This method resolves the target Map ID by fetching the current map list 
             directly from the device if only a Name or Index is provided.
             """
-            import json # Import locally to ensure availability in exception blocks
             target_id = map_id
 
             # If ID is not directly provided, we must resolve it from Name or Index

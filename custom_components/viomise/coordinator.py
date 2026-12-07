@@ -3,7 +3,7 @@
 import logging
 from datetime import timedelta
 
-from miio import DeviceException, ViomiVacuum
+from miio import Device, DeviceException
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import (
@@ -23,6 +23,13 @@ ALL_PROPS = [
     "side_brush_percentage", "side_brush_left", "filter_percentage", "filter_left",
     "mop_percentage", "mop_left", "repeat_state", "mop_route", "current_map_id"
 ]
+
+# run_state values that mean the vacuum is cleaning.
+CLEANING_RUN_STATES = frozenset({5, 6, 7})
+
+# Number of consecutive communication failures to ignore before marking the
+# entities as unavailable. Transient Wi-Fi hiccups recover on the next poll.
+MAX_TRANSIENT_FAILURES = 2
 
 # This mapping is crucial for this specific vacuum model (viomi.vacuum.v19).
 # It translates the human-readable property names to the required siid/piid format.
@@ -46,18 +53,36 @@ MAPPING = [
 class ViomiSECoordinator(DataUpdateCoordinator[dict[str, any]]):
     """Manages fetching data from the Viomi SE vacuum for all entities."""
 
-    def __init__(self, hass: HomeAssistant, vacuum: ViomiVacuum, scan_interval: int):
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        vacuum: Device,
+        scan_interval: int,
+        cleaning_scan_interval: int,
+    ):
         """Initialize the data update coordinator."""
         self.vacuum = vacuum
         # Dictionary to store hardware info (model, fw_ver, mac, etc.)
         self.device_info_data = {}
-        
+        self._scan_interval = scan_interval
+        self._cleaning_scan_interval = cleaning_scan_interval
+        self._consecutive_failures = 0
+
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=scan_interval),
         )
+
+    def _apply_update_interval(self, run_state: int | None) -> None:
+        """Use the cleaning interval while the vacuum is working."""
+        interval = (
+            self._cleaning_scan_interval
+            if run_state in CLEANING_RUN_STATES
+            else self._scan_interval
+        )
+        self.update_interval = timedelta(seconds=interval)
 
     async def async_fetch_device_info(self):
         """
@@ -103,8 +128,22 @@ class ViomiSECoordinator(DataUpdateCoordinator[dict[str, any]]):
 
             # Combine the property names (ALL_PROPS) with their fetched values
             # into a single, easy-to-use dictionary.
-            return dict(zip(ALL_PROPS, state_values))
+            data = dict(zip(ALL_PROPS, state_values))
+            self._consecutive_failures = 0
+            self._apply_update_interval(data.get("run_state"))
+            return data
 
         except DeviceException as e:
-            # If communication fails, raise UpdateFailed to notify entities.
+            self._consecutive_failures += 1
+            if (
+                self._consecutive_failures <= MAX_TRANSIENT_FAILURES
+                and self.data is not None
+            ):
+                _LOGGER.warning(
+                    "Transient communication error (%s/%s): %s; keeping previous data",
+                    self._consecutive_failures,
+                    MAX_TRANSIENT_FAILURES,
+                    e,
+                )
+                return self.data
             raise UpdateFailed(f"Error communicating with Viomi SE device: {e}") from e

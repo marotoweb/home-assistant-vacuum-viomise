@@ -14,30 +14,11 @@
 
 [downloads_total_shield]: https://img.shields.io/github/downloads/marotoweb/home-assistant-vacuum-viomise/total
 
-[hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
-
 # Viomi SE (V-RVCLM21A) integration for Home Assistant
-
-[hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
-
-[hacs]: https://github.com/hacs/integration
-
-[latest_release]: https://github.com/marotoweb/home-assistant-vacuum-viomise/releases/latest
-
-[releases_shield]: https://img.shields.io/github/release/marotoweb/home-assistant-vacuum-viomise.svg?style=popout
-
-[releases]: https://github.com/marotoweb/home-assistant-vacuum-viomise/releases
-
-[downloads_total_shield]: https://img.shields.io/github/downloads/marotoweb/home-assistant-vacuum-viomise/total
-
-[hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
-
 
 This is a custom component for [Home Assistant](https://www.home-assistant.io/) to integrate the Viomi SE Vacuum Cleaner (`viomi.vacuum.v19`) - apparently EU version - with 4.0.9_0012 firmware and tested in 4.0.9_0017.
 
-Building upon the major refactor initiated in **v2025.10.19**, the current version (**v2026.4.4**) has been fully updated and **verified on Home Assistant 2026.2.3**. 
-
-While optimized for the latest core, it remains compatible with **Home Assistant 2024.12.0+** thanks to the use of modern practices like UI-based configuration (`Config Flow`), `DataUpdateCoordinator`, dedicated sensors for consumables, and configurable options.
+The integration builds on the refactor from **v2025.10.19** and remains compatible with **Home Assistant 2024.12.0+**. It uses UI-based configuration (`Config Flow`), a `DataUpdateCoordinator`, dedicated sensors for consumables, and configurable options.
 
 <img src="https://github.com/home-assistant/brands/raw/master/custom_integrations/viomise/logo.png" width=48%> 
 
@@ -45,50 +26,50 @@ While optimized for the latest core, it remains compatible with **Home Assistant
 
 ## <a name="table-of-contents"></a>Table of Contents
   - [Table of Contents](#table-of-contents)
-  - [🎉 What's New in v2? (The Modernization Update)](#-whats-new-in-v2-the-modernization-update)
-  - [⬆️ Upgrading from v1](#️-upgrading-from-v1)
-  - [✨ Features](#-features)
-  - [📋 Prerequisites](#-prerequisites)
-  - [🚀 Installation](#-installation)
-    - [HACS (Recommended)](#hacs-recommended)
-    - [Manual Installation](#manual-installation)
-  - [⚙️ Configuration](#️-configuration)
-  - [🔧 Options](#-options)
-  - [ 📦 Entities \& Attributes](#--entities--attributes)
+  - [What's New in v2? (The Modernization Update)](#whats-new)
+  - [Upgrading from v1](#upgrading)
+  - [Features](#features)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+    - [Marketplace (recommended)](#marketplace-recommended)
+    - [Manual installation](#manual-installation)
+  - [Configuration](#configuration)
+  - [Options](#options)
+  - [Entities & Attributes](#entities)
     - [Main Entity: `vacuum.<device_name>`](#main-entity-vacuumdevice_name)
     - [Dedicated Sensors](#dedicated-sensors)
-  - [🛠️ Custom Services](#️-custom-services)
-  - [🖼️ Lovelace Integration](#️-lovelace-integration)
-  - [❓ Troubleshooting](#-troubleshooting)
+  - [Custom Services](#services)
+  - [Lovelace Integration](#lovelace)
+  - [Troubleshooting](#troubleshooting)
   - [Acknowledgements](#acknowledgements)
-  - [🤝 Contributions](#-contributions)
-  - [📄 License](#-license)
+  - [Contributions](#contributions)
+  - [License](#license)
 
 ---
 
 ## <a name="whats-new"></a>🎉 What's New in v2? (The Modernization Update)
 
-The current version (**v2026.4.4**), building on the massive refactor initiated in **v2025.10.19**, completely modernizes this integration. 
+New users can skip to [Installation](#installation). If you are upgrading from **v1** (v2025.02.09beta or earlier), read [Upgrading](#upgrading) first.
 
-If you are a new user, you can skip to the [Installation](#installation) section. If you are upgrading from version **v1** (v2025.02.09beta or earlier), please read the [Upgrading](#upgrading) instructions below carefully.
-
-*   **UI-Based Configuration**: No more YAML! The integration is now set up entirely through the Home Assistant interface.
+*   **UI-based configuration**: The integration is set up entirely through the Home Assistant interface.
 *   **Dedicated Sensors for Consumables**: Individual sensors for the remaining life of the **main brush, side brush, filter, and mop**.
-*   **Configurable Options**: You can now click "Configure" on the integration to adjust:
+*   **Configurable Options**: Open "Configure" on the integration to adjust:
     *   **Command Cooldown**: Time to wait between commands to prevent flooding the device.
     *   **Update Interval**: How often to fetch status updates.
-*   **Improved Stability & Performance**: The integration now uses `DataUpdateCoordinator` for efficient data fetching and includes a command debounce mechanism to prevent errors.
-*   **Full Translation Support (EN/PT)** and a `services.yaml` file for a better user experience in the Developer Tools.
+    *   **Update Interval While Cleaning**: How often to fetch status while the vacuum is cleaning.
+    *   **Extra Commands**: Additional command names for `vacuum.send_command`.
+*   **Stability**: The integration uses `DataUpdateCoordinator` for data fetching and a command debounce mechanism to prevent errors.
+*   **Translation support (EN/PT/PL)** and a `services.yaml` file for a better user experience in the Developer Tools.
 
 ---
 
 ## <a name="upgrading"></a>⬆️ Upgrading from v1
 
-If you were using the old version of this integration with a `configuration.yaml` setup, please follow these steps to upgrade:
+If you used the old version with a `configuration.yaml` setup, follow these steps:
 
 1.  **Important: Make a backup of your Home Assistant configuration.**
 2.  **Remove** the old `vacuum:` entry for `viomise` from your `configuration.yaml` file.
-3.  Update the integration to the latest version via HACS (or by manually copying the new files).
+3.  Update the integration through the Marketplace or HACS, or copy the new files manually.
 4.  **Restart Home Assistant**.
 5.  After restarting, go to **Settings > Devices & Services** and **add the Viomi SE integration through the UI**. You will be prompted for the IP Address and Token again.
 
@@ -102,9 +83,9 @@ Your old entity names should be preserved if you use the same name during the ne
 *   **Standard Vacuum Controls**: `start`, `pause`, `stop`, `return_to_base`, `locate`.
 *   **Fan Speed Control**: Adjust fan speeds (`Silent`, `Standard`, `Medium`, `Turbo`).
 *   **Consumable & Battery Sensors**: Dedicated sensors for the life percentage of all consumables and the battery.
-*   **Configurable Timings**: Adjust command cooldown and update intervals via the integration's options.
-*   **Custom Services**: Advanced cleaning commands for zones, segments (rooms), and specific points.
-*   **Multi-language Support**: UI is translated into English and Portuguese.
+*   **Configurable Timings**: Adjust command cooldown, the normal update interval, and the cleaning interval.
+*   **Custom Services**: Advanced commands for zones, segments (rooms), points, go-to, and map switching.
+*   **Multi-language Support**: UI is translated into English, Portuguese, and Polish.
 
 ---
 
@@ -112,39 +93,34 @@ Your old entity names should be preserved if you use the same name during the ne
 
 You need to obtain the **IP Address** and the **32-character Token** of your Viomi SE vacuum.
 
-The easiest way to get the token is by using the [Xiaomi Miot Auto](https://github.com/al-one/hass-xiaomi-miot ) integration, which can automatically discover tokens for devices on your network. Alternatively, you can use the [python-miio](https://python-miio.readthedocs.io/en/latest/discovery.html#obtaining-the-token ) tool.
+The easiest way to get the token is by using the [Xiaomi Miot Auto](https://github.com/al-one/hass-xiaomi-miot) integration, which can automatically discover tokens for devices on your network. Alternatively, you can use the [python-miio](https://python-miio.readthedocs.io/en/latest/discovery.html#obtaining-the-token) tool.
 
 ---
 
 ## <a name="installation"></a>🚀 Installation
 
-### <a name="hacs-installation"></a>HACS (Recommended)
+### <a name="marketplace-recommended"></a>Marketplace (recommended)
 
-This integration is part of the default HACS repository!
+The Marketplace ships with Home Assistant 2026.11 and later. Open Settings > Marketplace, search for "Viomi SE Vacuum", and select Install. The integration has a config flow, so Home Assistant loads it right away.
 
-1.  Go to your HACS page in Home Assistant.
-2.  Click on **"Integrations"**.
-3.  Click the **"Explore & Download Repositories"** button in the bottom right corner.
-4.  Search for **"Viomi SE Vacuum"**.
-5.  Click on the integration and then click **"Download"**.
-6.  Restart Home Assistant when prompted.
+On Home Assistant 2026.10 and earlier, install the same repository through HACS. The integration is in the default catalog.
 
-### <a name="manual-installation"></a>Manual Installation
+### <a name="manual-installation"></a>Manual installation
 
-1.  Download the latest release from the [Releases](https://github.com/marotoweb/home-assistant-vacuum-viomise/releases ) page.
+1.  Download the latest release from the [Releases](https://github.com/marotoweb/home-assistant-vacuum-viomise/releases) page.
 2.  Unzip the downloaded file.
-3. Copy the entire `viomise` folder into your Home Assistant's `custom_components` directory. 
+3.  Copy the `viomise` folder into your Home Assistant `custom_components` directory.
 
-   **Important:** Ensure the folder contains all these critical files for **v2** to work:
-   * `__init__.py` & `const.py` (Core logic and constants)
-   * `coordinator.py` (Data handling - **Essential for v2**)
-   * `config_flow.py` (UI Configuration setup)
-   * `vacuum.py` & `sensor.py` (Entity platforms)
-   * `manifest.json` & `services.yaml`
-   * `translations/` folder (Required for UI text and translations)
+    Check that the folder contains:
+    * `__init__.py` and `const.py`
+    * `coordinator.py`
+    * `config_flow.py`
+    * `vacuum.py` and `sensor.py`
+    * `manifest.json` and `services.yaml`
+    * `translations/`
 
-4. The final path should look like: `<config_directory>/custom_components/viomise/`
-5. **Restart Home Assistant.**
+4.  The final path is `<config_directory>/custom_components/viomise/`.
+5.  Restart Home Assistant.
 
 ---
 
@@ -167,13 +143,17 @@ If the details are correct, the integration will be added, and a new device with
 
 ## <a name="options"></a>🔧 Options
 
-After adding the integration, you can fine-tune its behavior.
+After adding the integration, you can change its behavior.
 
 1.  Go to **Settings** > **Devices & Services**.
 2.  Find the Viomi SE integration and click on **"Configure"**.
 3.  You can adjust the following options:
     *   **Command Cooldown (seconds)**: The minimum time to wait between sending commands to the vacuum. This prevents flooding the device with requests. (Default: `2.5`)
     *   **Update Interval (seconds)**: How often to fetch status updates from the vacuum. (Default: `30`)
+    *   **Update Interval While Cleaning (seconds)**: How often to fetch status updates while the vacuum is cleaning. A longer interval reduces load on the device while it is busy. (Default: `60`)
+    *   **Extra commands (comma separated)**: Additional command names for `vacuum.send_command`. The built-in allowlist is always enforced; this field extends it. Use letters, numbers, underscores and dots. The limit is 50 commands of up to 64 characters each.
+
+The built-in allowlist permits these commands: `set_uploadmap`, `set_zone`, `set_mode`, `set_mode_withroom`, `set_pointclean`, `set_charge`, `set_resetpos`, `set_suction`, `set_mop`, `set_moproute`, `get_map`, `set_map`, `get_properties`, and `miIO.info`.
 
 ---
 
@@ -191,16 +171,17 @@ All properties fetched from the vacuum are available as **State Attributes**. Th
 | | `has_newmap` | Indicates if a new map has been discovered. |
 | **Cleaning Stats** | `s_area` | Area cleaned in the last/current session (m²). |
 | | `s_time` | Duration of the last/current cleaning (min). |
-| **Modes & Config** | `run_state` | Numerical state of the vacuum (e.g., 4: Cleaning, 2: Charging). |
-| | `mode` | Operation mode (0: Vacuum, 1: Mixed, 2: Mop). |
+| **Modes & Config** | `run_state` | Numerical state: 0 sleeping, 1 idle, 2 paused, 3 returning, 4 docked or charging, 5 vacuuming, 6 vacuuming and mopping, 7 mopping. |
+| | `mode` | Cleaning mode: 0 everywhere, 1 edges, 2 surface, 3 fixed location. |
+| | `is_mop` | Cleaning action: 0 vacuum, 1 vacuum and mop, 2 mop. |
 | | `mop_route` | Mopping pattern (0: S-shape, 1: Y-shape). |
-| | `suction_grade` | Suction power level (0-3). |
-| | `water_grade` | Water flow level (11: Low, 12: Medium, 13: High). |
+| | `suction_grade` | Suction power level (0: Silent, 1: Standard, 2: Medium, 3: Turbo). |
+| | `water_grade` | Water flow level (0: Low, 1: Medium, 2: High). The command uses 11, 12 and 13. |
 | | `repeat_state` | If the cleaning is set to repeat (0/1). |
 | **Hardware** | `battary_life` | Real-time battery percentage (0-100). |
 | | `box_type` | Container detected (1: Dust, 2: Water, 3: 2-in-1). |
 | | `mop_type` | Mop bracket status (0: Not installed, 1: Installed). |
-| | `err_state` | Current error code (0 if no error). |
+| | `err_state` | Error or notice code. Errors are 500-537; notices are 2101-2110, for example 2103 means charging. |
 | **Maintenance** | `main_brush_left` | Hours remaining for the main brush. |
 | | `side_brush_left` | Hours remaining for the side brush. |
 | | `filter_left` | Hours remaining for the filter. |
@@ -228,8 +209,9 @@ In addition to the standard vacuum services, this integration provides advanced 
 |---------|-----------|---------|
 | `viomise.vacuum_clean_zone` | `zone` (coords), `repeats` | Clean a specific area. |
 | `viomise.vacuum_clean_segment`| `segments` (list) | Clean specific rooms. |
-| `viomise.vacuum_goto` | `x_coord`, `y_coord` | Send robot to a spot. |
-| `viomise.vacuum_set_map` | `map_id`, `map_name` or `map_index` | Switch between floors. |         | `point`: `[x, y]`.                             |
+| `viomise.vacuum_clean_point` | `point` (`[x, y]`) | Clean around a point. |
+| `viomise.vacuum_goto` | `x_coord`, `y_coord` | Send the robot to a spot. |
+| `viomise.vacuum_set_map` | `map_id`, `map_name` or `map_index` | Switch between floors. |
 
 **Example Service Call (in YAML):**
 ```yaml
@@ -242,7 +224,7 @@ data:
 
 ## ⚠️ Backward Compatibility (v2.x)
 
-Starting with version **v2026.4.20**, this integration supports both the new modern service names and legacy names to ensure your existing dashboards don't break.
+Starting with **v2026.4.20**, the integration supports modern and legacy service names, so existing dashboards keep working.
 
 | Service Name (New) | Legacy Alias (Backward Compatibility) | Description |
 |--------------------|---------------------------------------|-------------|
@@ -253,9 +235,9 @@ Starting with version **v2026.4.20**, this integration supports both the new mod
 
 ---
 
-## 🖼️ Lovelace Integration
+## <a name="lovelace"></a>🖼️ Lovelace Integration
 
-For the best experience, we recommend using the [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card). This integration is compatible with its features.
+The [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card) works with this integration. The example below uses a live map camera; the integration does not create that camera, so the map image needs another source.
 
 <details>
 <summary><b>Click to expand: Full Map Card YAML Example</b></summary>
@@ -495,6 +477,7 @@ cards:
 
 *   **"Failed to connect" error**: Double-check that the IP address is correct and that the vacuum is on the same network. The token might be incorrect or may have changed if you reset the vacuum's Wi-Fi.
 *   **Device is "Unavailable"**: This usually means Home Assistant cannot reach the vacuum at its IP address. Check your network and ensure the vacuum is online in the Mi Home app.
+*   **`err_state` is not zero**: codes 2101 to 2110 are notices. For example, 2103 means charging. Errors are 500 to 537.
 *   **Logs**: To get more information, you can enable debug logging for the integration by adding the following to your `configuration.yaml`:
     ```yaml
     logger:
@@ -508,15 +491,15 @@ cards:
 
 ## <a name="acknowledgements"></a>Acknowledgements
 
-This integration was originally forked from the [home-assistant-vacuum-styj02ym](https://github.com/KrzysztofHajdamowicz/home-assistant-vacuum-styj02ym ) project, which provided the initial structural foundation.
+This integration was originally forked from the [home-assistant-vacuum-styj02ym](https://github.com/KrzysztofHajdamowicz/home-assistant-vacuum-styj02ym) project, which provided the initial structural foundation.
 
-However, all the protocol research, including the discovery of how to use the specific `siid` and `piid` properties required to control the **Viomi SE (v19)** model, was done independently for this project. This reverse-engineering effort is the core of what makes this integration work for this specific vacuum model.
+The protocol research, including the `siid` and `piid` properties used to control the **Viomi SE (v19)**, was done for this project.
 
 ---
 
 ## <a name="contributions"></a>🤝 Contributions
 
-Contributions are welcome! If you find a bug or have a suggestion for a new feature, please [open an issue](https://github.com/marotoweb/home-assistant-vacuum-viomise/issues ) or submit a [pull request](https://github.com/marotoweb/home-assistant-vacuum-viomise/pulls ).
+Contributions are welcome! If you find a bug or have a suggestion for a new feature, [open an issue](https://github.com/marotoweb/home-assistant-vacuum-viomise/issues) or submit a [pull request](https://github.com/marotoweb/home-assistant-vacuum-viomise/pulls).
 
 ---
 

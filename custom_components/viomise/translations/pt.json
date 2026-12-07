@@ -23,12 +23,17 @@
         "step": {
             "init": {
                 "title": "Opções do Viomi SE",
-                "description": "Ajuste as opções de temporização para a integração.",
+                "description": "Ajuste as opções de temporização e da lista de comandos permitidos.",
                 "data": {
                     "command_cooldown": "Intervalo entre Comandos (segundos)",
-                    "scan_interval": "Intervalo de Atualização (segundos)"
+                    "scan_interval": "Intervalo de Atualização (segundos)",
+                    "cleaning_scan_interval": "Intervalo de Atualização Durante a Limpeza (segundos)",
+                    "extra_commands": "Comandos adicionais (separados por vírgula)"
                 }
             }
+        },
+        "error": {
+            "invalid_command": "Um ou mais nomes de comando são inválidos. Use letras, números, underscores e pontos, separados por vírgula."
         }
     },
     "entity": {
