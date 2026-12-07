@@ -27,6 +27,7 @@
                 "data": {
                     "command_cooldown": "Cooldown komendy (sekundy)",
                     "scan_interval": "Interwał aktualizacji (sekundy)",
+                    "cleaning_scan_interval": "Interwał aktualizacji podczas sprzątania (sekundy)",
                     "extra_commands": "Dodatkowe komendy (oddzielone przecinkami)"
                 }
             }

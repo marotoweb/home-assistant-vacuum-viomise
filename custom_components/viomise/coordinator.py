@@ -24,6 +24,9 @@ ALL_PROPS = [
     "mop_percentage", "mop_left", "repeat_state", "mop_route", "current_map_id"
 ]
 
+# run_state values that mean the vacuum is cleaning.
+CLEANING_RUN_STATES = frozenset({5, 6, 7})
+
 # This mapping is crucial for this specific vacuum model (viomi.vacuum.v19).
 # It translates the human-readable property names to the required siid/piid format.
 MAPPING = [
@@ -46,18 +49,35 @@ MAPPING = [
 class ViomiSECoordinator(DataUpdateCoordinator[dict[str, any]]):
     """Manages fetching data from the Viomi SE vacuum for all entities."""
 
-    def __init__(self, hass: HomeAssistant, vacuum: ViomiVacuum, scan_interval: int):
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        vacuum: ViomiVacuum,
+        scan_interval: int,
+        cleaning_scan_interval: int,
+    ):
         """Initialize the data update coordinator."""
         self.vacuum = vacuum
         # Dictionary to store hardware info (model, fw_ver, mac, etc.)
         self.device_info_data = {}
-        
+        self._scan_interval = scan_interval
+        self._cleaning_scan_interval = cleaning_scan_interval
+
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=scan_interval),
         )
+
+    def _apply_update_interval(self, run_state: int | None) -> None:
+        """Use the cleaning interval while the vacuum is working."""
+        interval = (
+            self._cleaning_scan_interval
+            if run_state in CLEANING_RUN_STATES
+            else self._scan_interval
+        )
+        self.update_interval = timedelta(seconds=interval)
 
     async def async_fetch_device_info(self):
         """
@@ -103,7 +123,9 @@ class ViomiSECoordinator(DataUpdateCoordinator[dict[str, any]]):
 
             # Combine the property names (ALL_PROPS) with their fetched values
             # into a single, easy-to-use dictionary.
-            return dict(zip(ALL_PROPS, state_values))
+            data = dict(zip(ALL_PROPS, state_values))
+            self._apply_update_interval(data.get("run_state"))
+            return data
 
         except DeviceException as e:
             # If communication fails, raise UpdateFailed to notify entities.

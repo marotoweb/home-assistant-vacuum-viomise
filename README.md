@@ -169,6 +169,7 @@ After adding the integration, you can fine-tune its behavior.
 3.  You can adjust the following options:
     *   **Command Cooldown (seconds)**: The minimum time to wait between sending commands to the vacuum. This prevents flooding the device with requests. (Default: `2.5`)
     *   **Update Interval (seconds)**: How often to fetch status updates from the vacuum. (Default: `30`)
+    *   **Update Interval While Cleaning (seconds)**: How often to fetch status updates while the vacuum is cleaning. A longer interval reduces load on the device while it is busy. (Default: `60`)
     *   **Extra commands (comma separated)**: Additional command names for `vacuum.send_command`. The built-in allowlist is always enforced; this field extends it. Use letters, numbers, underscores and dots. The limit is 50 commands of up to 64 characters each.
 
 ---

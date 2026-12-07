@@ -11,12 +11,14 @@ from homeassistant.data_entry_flow import FlowResult
 
 from .command_params import validate_extra_commands
 from .const import (
+    CONF_CLEANING_SCAN_INTERVAL,
     CONF_COMMAND_COOLDOWN,
     CONF_EXTRA_COMMANDS,
     CONF_HOST,
     CONF_NAME,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
+    DEFAULT_CLEANING_SCAN_INTERVAL,
     DEFAULT_COMMAND_COOLDOWN,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -119,6 +121,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             vol.Optional(
                 CONF_SCAN_INTERVAL,
                 default=self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+            ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional(
+                CONF_CLEANING_SCAN_INTERVAL,
+                default=self.config_entry.options.get(CONF_CLEANING_SCAN_INTERVAL, DEFAULT_CLEANING_SCAN_INTERVAL),
             ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
             vol.Optional(
                 CONF_EXTRA_COMMANDS,

@@ -17,8 +17,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import (
+    CONF_CLEANING_SCAN_INTERVAL,
     CONF_COMMAND_COOLDOWN,
     CONF_SCAN_INTERVAL,
+    DEFAULT_CLEANING_SCAN_INTERVAL,
     DEFAULT_COMMAND_COOLDOWN,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -55,9 +57,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Read the configured options, with fallbacks to default values.
     cooldown = entry.options.get(CONF_COMMAND_COOLDOWN, DEFAULT_COMMAND_COOLDOWN)
     scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    cleaning_scan_interval = entry.options.get(
+        CONF_CLEANING_SCAN_INTERVAL, DEFAULT_CLEANING_SCAN_INTERVAL
+    )
 
     # Create the DataUpdateCoordinator, which will manage fetching data.
-    coordinator = ViomiSECoordinator(hass, vacuum, scan_interval=scan_interval)
+    coordinator = ViomiSECoordinator(
+        hass,
+        vacuum,
+        scan_interval=scan_interval,
+        cleaning_scan_interval=cleaning_scan_interval,
+    )
 
     # Fetch static device information (Model, FW, MAC) via miIO.info before everything else.
     # This allows entities to have correct device_info on creation.

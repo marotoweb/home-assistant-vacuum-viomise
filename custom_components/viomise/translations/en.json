@@ -27,6 +27,7 @@
                 "data": {
                     "command_cooldown": "Command Cooldown (seconds)",
                     "scan_interval": "Update Interval (seconds)",
+                    "cleaning_scan_interval": "Update Interval While Cleaning (seconds)",
                     "extra_commands": "Extra commands (comma separated)"
                 }
             }
