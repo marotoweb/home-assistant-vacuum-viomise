@@ -12,6 +12,7 @@ CONF_NAME = "name"
 # Options keys used in the options flow.
 CONF_COMMAND_COOLDOWN = "command_cooldown"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_EXTRA_COMMANDS = "extra_commands"
 
 # Default values for the options, used as a fallback.
 DEFAULT_COMMAND_COOLDOWN = 2.5  # seconds

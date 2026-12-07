@@ -26,9 +26,10 @@ from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .command_params import normalize_send_command_params
+from .command_params import is_command_allowed, normalize_send_command_params
 from .const import (
     CONF_COMMAND_COOLDOWN,
+    CONF_EXTRA_COMMANDS,
     DEFAULT_COMMAND_COOLDOWN,
     DOMAIN,
 )
@@ -84,26 +85,6 @@ ATTR_POINT = "point"
 ATTR_MAP_ID = "map_id"
 ATTR_MAP_NAME = "map_name"
 ATTR_MAP_INDEX = "map_index"
-
-# Allowlist of commands permitted via the public vacuum.send_command service.
-# Includes the write commands used by the integration, the mop controls used by
-# dashboard cards, and read/map commands for advanced configurations.
-ALLOWED_SEND_COMMANDS: frozenset[str] = frozenset({
-    "set_uploadmap",
-    "set_zone",
-    "set_mode",
-    "set_mode_withroom",
-    "set_pointclean",
-    "set_charge",
-    "set_resetpos",
-    "set_suction",
-    "set_mop",
-    "set_moproute",
-    "get_map",
-    "set_map",
-    "get_properties",
-    "miIO.info",
-})
 
 # Schemas for the service calls.
 SERVICE_SCHEMA_CLEAN_ZONE = {
@@ -344,7 +325,8 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
 
     async def async_send_command(self, command: str, params: dict[str, Any] | list[Any] | None = None, **kwargs: Any) -> None:
         """Send a raw command to the vacuum."""
-        if command not in ALLOWED_SEND_COMMANDS:
+        extra_commands = self._config_entry.options.get(CONF_EXTRA_COMMANDS, "")
+        if not is_command_allowed(command, extra_commands):
             _LOGGER.warning("Command '%s' not in allowlist, rejecting send_command", command)
             return
         try:

@@ -23,12 +23,16 @@
         "step": {
             "init": {
                 "title": "Opcje Viomi SE",
-                "description": "Dostosuj opcje czasowe dla integracji.",
+                "description": "Dostosuj opcje czasowe i listy dozwolonych komend.",
                 "data": {
                     "command_cooldown": "Cooldown komendy (sekundy)",
-                    "scan_interval": "Interwał aktualizacji (sekundy)"
+                    "scan_interval": "Interwał aktualizacji (sekundy)",
+                    "extra_commands": "Dodatkowe komendy (oddzielone przecinkami)"
                 }
             }
+        },
+        "error": {
+            "invalid_command": "Jedna lub więcej nazw komend jest nieprawidłowa. Używaj liter, cyfr, podkreśleń i kropek, oddzielonych przecinkami."
         }
     },
     "entity": {

@@ -9,8 +9,10 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 
+from .command_params import validate_extra_commands
 from .const import (
     CONF_COMMAND_COOLDOWN,
+    CONF_EXTRA_COMMANDS,
     CONF_HOST,
     CONF_NAME,
     CONF_SCAN_INTERVAL,
@@ -94,9 +96,17 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
         """Manage the options form."""
+        errors: dict[str, str] = {}
+
         if user_input is not None:
-            # If the user submitted the form, create the options entry and close.
-            return self.async_create_entry(title="", data=user_input)
+            try:
+                validate_extra_commands(user_input.get(CONF_EXTRA_COMMANDS, ""))
+            except ValueError:
+                errors[CONF_EXTRA_COMMANDS] = "invalid_command"
+
+            if not errors:
+                # If the user submitted a valid form, save the options and close.
+                return self.async_create_entry(title="", data=user_input)
 
         # Define the schema for the options form.
         # The `default` values are pre-filled with the currently saved options,
@@ -110,8 +120,12 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 CONF_SCAN_INTERVAL,
                 default=self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional(
+                CONF_EXTRA_COMMANDS,
+                default=self.config_entry.options.get(CONF_EXTRA_COMMANDS, ""),
+            ): str,
         })
 
         # Show the options form to the user.
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 
