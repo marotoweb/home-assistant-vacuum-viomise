@@ -3,7 +3,7 @@
 import logging
 from datetime import timedelta
 
-from miio import Device, DeviceException
+from miio import Device, DeviceError, DeviceException
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import (
@@ -132,6 +132,34 @@ class ViomiSECoordinator(DataUpdateCoordinator[dict[str, any]]):
             self._consecutive_failures = 0
             self._apply_update_interval(data.get("run_state"))
             return data
+
+        except DeviceError as e:
+            self._consecutive_failures += 1
+            if (
+                self._consecutive_failures <= MAX_TRANSIENT_FAILURES
+                and self.data is not None
+            ):
+                if e.code == -9998:
+                    _LOGGER.info(
+                        "Device did not acknowledge the request (%s: %s); "
+                        "keeping previous data (%s/%s)",
+                        e.code,
+                        e.message,
+                        self._consecutive_failures,
+                        MAX_TRANSIENT_FAILURES,
+                    )
+                else:
+                    _LOGGER.warning(
+                        "Device error (%s: %s); keeping previous data (%s/%s)",
+                        e.code,
+                        e.message,
+                        self._consecutive_failures,
+                        MAX_TRANSIENT_FAILURES,
+                    )
+                return self.data
+            raise UpdateFailed(
+                f"Viomi SE device error {e.code}: {e.message}"
+            ) from e
 
         except DeviceException as e:
             self._consecutive_failures += 1
