@@ -86,7 +86,8 @@ ATTR_MAP_NAME = "map_name"
 ATTR_MAP_INDEX = "map_index"
 
 # Allowlist of commands permitted via the public vacuum.send_command service.
-# Any command not in this set is rejected to prevent arbitrary miIO execution.
+# Includes the write commands used by the integration, the mop controls used by
+# dashboard cards, and read/map commands for advanced configurations.
 ALLOWED_SEND_COMMANDS: frozenset[str] = frozenset({
     "set_uploadmap",
     "set_zone",
@@ -98,6 +99,10 @@ ALLOWED_SEND_COMMANDS: frozenset[str] = frozenset({
     "set_suction",
     "set_mop",
     "set_moproute",
+    "get_map",
+    "set_map",
+    "get_properties",
+    "miIO.info",
 })
 
 # Schemas for the service calls.
