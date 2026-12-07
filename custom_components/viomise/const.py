@@ -20,4 +20,5 @@ DEFAULT_COMMAND_COOLDOWN = 2.5  # seconds
 DEFAULT_SCAN_INTERVAL = 30      # seconds
 DEFAULT_CLEANING_SCAN_INTERVAL = 60  # seconds, while the vacuum is cleaning
 DEFAULT_REQUEST_TIMEOUT = 10    # seconds, python-miio handshake timeout
+COMMAND_CONFIRM_REFRESH_DELAY = 3  # seconds, wait before confirming a command
 

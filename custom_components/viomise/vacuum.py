@@ -24,10 +24,12 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .command_params import is_command_allowed, normalize_send_command_params
 from .const import (
+    COMMAND_CONFIRM_REFRESH_DELAY,
     CONF_COMMAND_COOLDOWN,
     CONF_EXTRA_COMMANDS,
     DEFAULT_COMMAND_COOLDOWN,
@@ -185,6 +187,7 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
         self._attr_unique_id = config_entry.unique_id
         self._last_command_time: float = 0
         self._last_clean_point: list[float] | None = None
+        self._pending_refresh_cancel: Callable[[], None] | None = None
         
         # Use dynamic device information from miIO.info
         info = coordinator.device_info_data
@@ -249,10 +252,32 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
             return True
         except DeviceException as exc:
             # The device may have applied the command even when the response was
-            # lost, so refresh the state before giving up.
+            # lost. Refresh after a short delay so the state reflects the result.
             _LOGGER.warning(mask_error, exc)
-            await self.coordinator.async_request_refresh()
+            self._schedule_refresh_after_command()
             return False
+
+    def _schedule_refresh_after_command(self) -> None:
+        """Refresh once the device has had time to apply the command."""
+        if self._pending_refresh_cancel is not None:
+            self._pending_refresh_cancel()
+        self._pending_refresh_cancel = async_call_later(
+            self.hass,
+            COMMAND_CONFIRM_REFRESH_DELAY,
+            self._async_refresh_after_command,
+        )
+
+    async def _async_refresh_after_command(self, _now) -> None:
+        """Run the delayed refresh and clear the pending callback."""
+        self._pending_refresh_cancel = None
+        await self.coordinator.async_request_refresh()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Cancel a pending refresh when the entity is removed."""
+        if self._pending_refresh_cancel is not None:
+            self._pending_refresh_cancel()
+            self._pending_refresh_cancel = None
+        await super().async_will_remove_from_hass()
 
     async def async_start(self) -> None:
         """Start or resume the cleaning task."""
