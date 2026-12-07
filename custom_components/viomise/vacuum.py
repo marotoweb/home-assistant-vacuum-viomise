@@ -248,7 +248,10 @@ class MiroboVacuum2(CoordinatorEntity[ViomiSECoordinator], StateVacuumEntity):
                 await asyncio.sleep(1)
             return True
         except DeviceException as exc:
-            _LOGGER.error(mask_error, exc)
+            # The device may have applied the command even when the response was
+            # lost, so refresh the state before giving up.
+            _LOGGER.warning(mask_error, exc)
+            await self.coordinator.async_request_refresh()
             return False
 
     async def async_start(self) -> None:
