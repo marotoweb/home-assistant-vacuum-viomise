@@ -50,8 +50,8 @@ While optimized for the latest core, it remains compatible with **Home Assistant
   - [✨ Features](#-features)
   - [📋 Prerequisites](#-prerequisites)
   - [🚀 Installation](#-installation)
-    - [HACS (Recommended)](#hacs-recommended)
-    - [Manual Installation](#manual-installation)
+    - [Marketplace (recommended)](#marketplace-recommended)
+    - [Manual installation](#manual-installation)
   - [⚙️ Configuration](#️-configuration)
   - [🔧 Options](#-options)
   - [ 📦 Entities \& Attributes](#--entities--attributes)
@@ -88,7 +88,7 @@ If you were using the old version of this integration with a `configuration.yaml
 
 1.  **Important: Make a backup of your Home Assistant configuration.**
 2.  **Remove** the old `vacuum:` entry for `viomise` from your `configuration.yaml` file.
-3.  Update the integration to the latest version via HACS (or by manually copying the new files).
+3.  Update the integration through the Marketplace or HACS, or copy the new files manually.
 4.  **Restart Home Assistant**.
 5.  After restarting, go to **Settings > Devices & Services** and **add the Viomi SE integration through the UI**. You will be prompted for the IP Address and Token again.
 
@@ -118,33 +118,28 @@ The easiest way to get the token is by using the [Xiaomi Miot Auto](https://gith
 
 ## <a name="installation"></a>🚀 Installation
 
-### <a name="hacs-installation"></a>HACS (Recommended)
+### <a name="marketplace-recommended"></a>Marketplace (recommended)
 
-This integration is part of the default HACS repository!
+The Marketplace ships with Home Assistant 2026.11 and later. Open Settings > Marketplace, search for "Viomi SE Vacuum", and select Install. The integration has a config flow, so Home Assistant loads it right away.
 
-1.  Go to your HACS page in Home Assistant.
-2.  Click on **"Integrations"**.
-3.  Click the **"Explore & Download Repositories"** button in the bottom right corner.
-4.  Search for **"Viomi SE Vacuum"**.
-5.  Click on the integration and then click **"Download"**.
-6.  Restart Home Assistant when prompted.
+On Home Assistant 2026.10 and earlier, install the same repository through HACS. The integration is in the default catalog.
 
-### <a name="manual-installation"></a>Manual Installation
+### <a name="manual-installation"></a>Manual installation
 
 1.  Download the latest release from the [Releases](https://github.com/marotoweb/home-assistant-vacuum-viomise/releases ) page.
 2.  Unzip the downloaded file.
-3. Copy the entire `viomise` folder into your Home Assistant's `custom_components` directory. 
+3.  Copy the `viomise` folder into your Home Assistant `custom_components` directory.
 
-   **Important:** Ensure the folder contains all these critical files for **v2** to work:
-   * `__init__.py` & `const.py` (Core logic and constants)
-   * `coordinator.py` (Data handling - **Essential for v2**)
-   * `config_flow.py` (UI Configuration setup)
-   * `vacuum.py` & `sensor.py` (Entity platforms)
-   * `manifest.json` & `services.yaml`
-   * `translations/` folder (Required for UI text and translations)
+    Check that the folder contains:
+    * `__init__.py` and `const.py`
+    * `coordinator.py`
+    * `config_flow.py`
+    * `vacuum.py` and `sensor.py`
+    * `manifest.json` and `services.yaml`
+    * `translations/`
 
-4. The final path should look like: `<config_directory>/custom_components/viomise/`
-5. **Restart Home Assistant.**
+4.  The final path is `<config_directory>/custom_components/viomise/`.
+5.  Restart Home Assistant.
 
 ---
 
