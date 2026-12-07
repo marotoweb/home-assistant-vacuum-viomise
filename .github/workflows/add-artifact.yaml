@@ -39,6 +39,7 @@ jobs:
       # Build the release body from the matching CHANGELOG section. If the tag
       # has no section yet, use [Unreleased].
       - name: Build release notes
+        id: notes
         run: |
           VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/v,,')
           VERSION="$VERSION" python3 .github/scripts/release_notes.py
@@ -54,8 +55,8 @@ jobs:
         with:
           # 'tag_name' is the tag that triggered the workflow.
           tag_name: ${{ github.ref }}
-          # 'release_name' is the title of the release page.
-          release_name: Release ${{ github.ref }}
+          # 'release_name' is the title from the CHANGELOG section.
+          release_name: ${{ steps.notes.outputs.title }}
           # 'body_path' is the description built from CHANGELOG.md.
           body_path: release_body.md
           # 'draft: false' means the release will be published immediately.

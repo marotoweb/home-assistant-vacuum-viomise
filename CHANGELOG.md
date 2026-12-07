@@ -2,7 +2,7 @@
 
 All notable changes to this integration are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow the release tags.
 
-## [Unreleased]
+## [Unreleased] - Security and stability update
 
 ### Security
 
