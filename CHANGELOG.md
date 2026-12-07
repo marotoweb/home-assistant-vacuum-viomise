@@ -12,6 +12,7 @@ All notable changes to this integration are recorded here. The format follows [K
 
 - Configurable update interval while the vacuum is cleaning, with a default of 60 seconds.
 - Extra commands field in the options, so the built-in allowlist can be extended without a code change.
+- The `set_repeat` command is allowed and documented. It arms the secondary cleaning for the next task.
 
 ### Changed
 

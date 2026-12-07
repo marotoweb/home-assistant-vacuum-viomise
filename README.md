@@ -153,7 +153,9 @@ After adding the integration, you can change its behavior.
     *   **Update Interval While Cleaning (seconds)**: How often to fetch status updates while the vacuum is cleaning. A longer interval reduces load on the device while it is busy. (Default: `60`)
     *   **Extra commands (comma separated)**: Additional command names for `vacuum.send_command`. The built-in allowlist is always enforced; this field extends it. Use letters, numbers, underscores and dots. The limit is 50 commands of up to 64 characters each.
 
-The built-in allowlist permits these commands: `set_uploadmap`, `set_zone`, `set_mode`, `set_mode_withroom`, `set_pointclean`, `set_charge`, `set_resetpos`, `set_suction`, `set_mop`, `set_moproute`, `get_map`, `set_map`, `get_properties`, and `miIO.info`.
+The built-in allowlist permits these commands: `set_uploadmap`, `set_zone`, `set_mode`, `set_mode_withroom`, `set_pointclean`, `set_charge`, `set_resetpos`, `set_suction`, `set_mop`, `set_moproute`, `set_repeat`, `get_map`, `set_map`, `get_properties`, and `miIO.info`.
+
+`set_repeat` arms the secondary cleaning for the next task. Send `vacuum.send_command` with `command: set_repeat` and `params: [1]` before starting the cleaning. The device clears the flag when the task runs, so `repeat_state` can return to 0.
 
 ---
 
@@ -177,7 +179,7 @@ All properties fetched from the vacuum are available as **State Attributes**. Th
 | | `mop_route` | Mopping pattern (0: S-shape, 1: Y-shape). |
 | | `suction_grade` | Suction power level (0: Silent, 1: Standard, 2: Medium, 3: Turbo). |
 | | `water_grade` | Water flow level (0: Low, 1: Medium, 2: High). The command uses 11, 12 and 13. |
-| | `repeat_state` | If the cleaning is set to repeat (0/1). |
+| | `repeat_state` | Secondary cleaning armed for the next task (0/1). The device clears it when the task runs. |
 | **Hardware** | `battary_life` | Real-time battery percentage (0-100). |
 | | `box_type` | Container detected (1: Dust, 2: Water, 3: 2-in-1). |
 | | `mop_type` | Mop bracket status (0: Not installed, 1: Installed). |

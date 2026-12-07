@@ -22,6 +22,7 @@ BASE_ALLOWED_COMMANDS: frozenset[str] = frozenset({
     "set_suction",
     "set_mop",
     "set_moproute",
+    "set_repeat",
     "get_map",
     "set_map",
     "get_properties",
