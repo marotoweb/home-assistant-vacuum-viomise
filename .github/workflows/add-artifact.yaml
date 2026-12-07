@@ -25,25 +25,23 @@ jobs:
         with:
           ref: master # Use actal branch
 
-      # Update the version number in manifest.json.
-      # This is a crucial step for HACS. It reads the new version from the Git tag
-      # and updates the "version" field in the manifest.json file.
-      - name: Commit updated manifest
+      # The manifest version is bumped in a signed commit before the tag is
+      # created. Fail early if the two disagree.
+      - name: Verify manifest version
         run: |
-          # Configure git with a user name and email for the commit.
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          
-          # Extract the clean version number from the tag (e.g., "v2025.10.19" becomes "2025.10.19").
           VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/v,,')
-          
-          # Use 'sed' to find and replace the version line in the manifest.json file.
-          sed -i 's/"version": ".*"/"version": "'$VERSION'"/' custom_components/viomise/manifest.json
-          
-          # Stage the changed file, commit it, and push it back to the repository.
-          git add custom_components/viomise/manifest.json
-          git commit -m "Bump version to $VERSION"
-          git push
+          CURRENT=$(python3 -c 'import json; print(json.load(open("custom_components/viomise/manifest.json"))["version"])')
+          if [ "$CURRENT" != "$VERSION" ]; then
+            echo "manifest.json is $CURRENT, expected $VERSION" >&2
+            exit 1
+          fi
+
+      # Build the release body from the matching CHANGELOG section. If the tag
+      # has no section yet, use [Unreleased].
+      - name: Build release notes
+        run: |
+          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/v,,')
+          VERSION="$VERSION" python3 .github/scripts/release_notes.py
 
       # Create the GitHub Release.
       # This action uses the tag information to create a corresponding release page.
@@ -58,9 +56,8 @@ jobs:
           tag_name: ${{ github.ref }}
           # 'release_name' is the title of the release page.
           release_name: Release ${{ github.ref }}
-          # 'body' is the description of the release.
-          body: |
-            This is an automatically created release from tag ${{ github.ref }}.
+          # 'body_path' is the description built from CHANGELOG.md.
+          body_path: release_body.md
           # 'draft: false' means the release will be published immediately.
           draft: false
           # 'prerelease' is set to 'true' if the tag name contains 'alpha', 'beta', or 'rc'.
