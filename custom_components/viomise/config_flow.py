@@ -20,6 +20,7 @@ from .const import (
     CONF_TOKEN,
     DEFAULT_CLEANING_SCAN_INTERVAL,
     DEFAULT_COMMAND_COOLDOWN,
+    DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -35,7 +36,7 @@ async def validate_input(hass: HomeAssistant, host: str, token: str) -> dict:
     """
     try:
         # Use the generic miio.Device to establish a connection and get info.
-        device = Device(host, token)
+        device = Device(host, token, timeout=DEFAULT_REQUEST_TIMEOUT)
         info = await hass.async_add_executor_job(device.info)
         # Return the MAC address to be used as the unique ID for the config entry.
         return {"mac": info.mac_address}

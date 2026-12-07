@@ -9,7 +9,7 @@ import warnings
 warnings.filterwarnings("ignore", category=FutureWarning, module=r"miio\.miot_device")
 
 
-from miio import DeviceException, ViomiVacuum
+from miio import Device, DeviceException
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_TOKEN, Platform
@@ -22,6 +22,7 @@ from .const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_CLEANING_SCAN_INTERVAL,
     DEFAULT_COMMAND_COOLDOWN,
+    DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -47,7 +48,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     try:
         # Establish connection to the vacuum.
-        vacuum = ViomiVacuum(host, token, model="viomi.vacuum.v19")
+        vacuum = Device(
+            host,
+            token,
+            timeout=DEFAULT_REQUEST_TIMEOUT,
+            model="viomi.vacuum.v19",
+        )
         # Perform a quick test to ensure the connection is valid.
         await hass.async_add_executor_job(vacuum.info)
     except DeviceException as e:
